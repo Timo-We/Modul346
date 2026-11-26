@@ -1,0 +1,28 @@
+#cloud-config
+package_update: true # Paketlisten beim ersten Boot aktualisieren
+
+users: # Liste der Benutzer, die beim ersten Boot erstellt werden
+  - default # Standardbenutzer (ubuntu) beibehalten
+  - name: timo # Benutzername für den zusätzlichen Benutzer
+    sudo: ALL=(ALL) NOPASSWD:ALL # sudo-Rechte ohne Passwortabfrage erlauben
+    shell: /bin/bash # Standard-Shell für den Benutzer festlegen
+
+packages: # Liste der Pakete, die automatisch installiert werden sollen
+  - fastfetch # Systeminformationen anzeigen
+  - tree # Verzeichnisstruktur als Baum darstellen
+  - htop # Interaktiver System- und Prozessmonitor
+
+write_files: # Dateien, die beim Start erstellt und befüllt werden
+  - path: /home/ubuntu/begruessung.txt # Pfad zur Begrüssungsdatei im Home-Verzeichnis von ubuntu
+    content: | # Mehrzeiliger Inhalt für die Datei
+      Diese Datei wurde von cloud-init erstellt.
+      Niemand hat sie von Hand angelegt.
+  - path: /home/timo/info.txt # Pfad zur eigenen Info-Datei im Home-Verzeichnis von timo
+    content: | # Mehrzeiliger Inhalt für die eigene Info-Datei
+      VM: kn01v2
+      Erstellt von: Timo
+
+runcmd: # Linux-Befehle, die am Ende der Einrichtung ausgeführt werden
+  - echo "Installation abgeschlossen am $(date)" >> /home/ubuntu/begruessung.txt # Aktuelles Datum an die Begrüssungsdatei anhängen
+  - mkdir -p /home/timo/projektordner # Neuen Projektordner für den Benutzer timo erstellen
+  - chown -R timo:timo /home/timo # Besitzrechte für das gesamte Home-Verzeichnis an timo übergeben

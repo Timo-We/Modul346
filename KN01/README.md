@@ -90,27 +90,91 @@ Am besten validiert man die Datei immer zuerst z.B auf https://www.yamllint.com/
 
 ## Vorgehen KNO1
 
-### A)
+### A
 
 Ich habe Multipass installiert und die version sowie den driver im Terminal angezeigt
-![image](img\Screenshot_Multipass.png)
+![Installation_Screenshot](img\Screenshot_Multipass.png)
 
 
 Danach habe ich nachgeschaut welche Edition von Windows ich habe.
-![image](img\Screenshot_WinVersion.png)
+![Windows_Version_Screenshot](img\Screenshot_WinVersion.png)
 
 
 Anschliessend habe ich eine kleine VM namens Smoke erstellt um Multipass zu testen.
-![image](img\Screenshot_Launch_Smoke.png)
+![Launch_Smoke_Screenshot](img\Screenshot_Launch_Smoke.png)
 
 
 Mit diesem Befehl konnte ich die laufenden VMs anzeigen
-![image](img\Screenshot_SmokeRunning.png)
+![Multipass_List_Screenshot](img\Screenshot_SmokeRunning.png)
 
 
 Dann habe ich mir genauere Details über unsere Test-VM anzeigen lassen
-![image](img\Screenshot_Exec.png)
+![Exec_Screenshot](img\Screenshot_Exec.png)
 
 
 Dann habe ich die Test VM wieder gelöscht
-![image](img\Screenshot_delete.png)
+![Delete_Smoke_Screenshot](img\Screenshot_delete.png)
+
+
+
+### B
+Hier kann man sehen welches Backend und welche Version von Multipass verwendet wird.
+![Versions](img/Screenshot_Multipass.png)
+Ich würde vermuten dass es ein Hypervisor vom Typ 2 ist da es auf dem Laptop mit einem OS läuft.
+
+Ich habe über den Tastmanager anschliessend analysiert was für Ressourcen auf meinem Gerät vorhanden sind. Das Ergebnis dabei ist 8-Cores und 32GB Arbeitsspeicher
+
+![Cores](img/Screenshot_Cores.png)
+![RAM](img/Screenshot_RAM.png)
+
+
+#### Overcommitment
+
+Command mit absichtlich zu vielen Cores. Unten sieht man mit welchem Fehler es abgebrochen hat
+![TooManyCores](/img/Screenshot_too_many_cores.png)
+![TooManyCoresTest](img/Screenshot_cpu-test-test.png)
+
+Command mit absichtlich zu viel RAM. Es hört ebenfalls mit der letzten Zeile auf und installiert nie fertig.
+![TooMuchRam](img/Screenshot_too_much_ram.png)
+
+Es konnte zwar die VM mit zu vielen Cores anlegen da die Cores durch Multitasking geteilt werden können. Bei mir hat es die VM angelegt aber durch die starke überbuchung konnte keine Verbindung hergestellt werden
+
+Bei dem Versuch zu viel RAM zuzuweisen brach es ab, das war weil RAM eine wirklich feste Ressource ist und es war um den Computer nicht zum abstutz zu bringen
+
+
+
+
+### C
+
+Der Beleg das Fastfetch und Tree funktioniert:
+![fastfetch](img/Screenshot_Fastfetch.png)
+![tree](img/Screenshot_tree.png)
+
+Das ist der Screenshot des Inhalts:
+![begruessung.txt](/img/Screenshot_kn01v2_begruessung.png)
+Dass die Datei von Cloud-init erstellt wurde und niemand Hand angelegt hat stammt aus write_files. Der Time_Stamp aus runcmd
+
+das ist der Output aus dem Cloud-Init-Log
+![cloud-init](/img/Screenshot_output.png)
+
+### C2
+
+das sind die Nachweise für die Erweiterungen
+![Projektordner](img/Screenshot_projektordner.png)
+![begruessung](img/Screenshot_begruessung.txt.png)
+![HTOP](/img/Screenshot_htop.png)
+![infotxt](/img/Screenshot_infotxt.png)
+
+
+### D
+Die Zeit manuell:
+![manuell](img/Screenshot_timer_manuell.png)
+Die Zeit automatisch:
+![auto](/img/Screenshot_stopuhr_automatisch.png)
+
+Fehleranfällige Handarbeit: Bei manuellen Setups passiert es schnell, dass man sich vertippt, Dateien falsch formatiert oder wichtige Schritte wie das Setzen von sudo- oder Dateirechten (chown) einfach vergisst. Mit cloud-init prüfst du die Konfiguration einmalig danach läuft sie jedes Mal exakt gleich und fehlerfrei durch.
+
+Skalierung auf 10 VMs: Zehn Server von Hand einzurichten kostet zehnmal so viel Zeit und führt durch Flüchtigkeitsfehler fast zwangsläufig zu leichten Unterschieden zwischen den Maschinen. Mit cloud-init hast du kaum Mehraufwand, da du denselben Befehl einfach zehnmal oder direkt per Schleifen ausführst.
+
+Grenzen von cloud-init: Für das initiale Setup beim ersten Boot ist cloud-init ideal. Da es aber nur beim allerersten Start greift, eignet es sich nicht, um laufende Server später im Betrieb anzupassen. Auch bei komplexen Abhängigkeiten, interaktiven Installationen oder dynamischen Fehlerreaktionen stößt es an seine Grenzen hier sind Tools wie Ansible deutlich besser aufgestellt.
+
