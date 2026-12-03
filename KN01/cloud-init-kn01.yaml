@@ -26,3 +26,6 @@ runcmd: # Linux-Befehle, die am Ende der Einrichtung ausgeführt werden
   - echo "Installation abgeschlossen am $(date)" >> /home/ubuntu/begruessung.txt # Aktuelles Datum an die Begrüssungsdatei anhängen
   - mkdir -p /home/timo/projektordner # Neuen Projektordner für den Benutzer timo erstellen
   - chown -R timo:timo /home/timo # Besitzrechte für das gesamte Home-Verzeichnis an timo übergeben
+
+
+

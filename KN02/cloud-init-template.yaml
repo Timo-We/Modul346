@@ -1,0 +1,36 @@
+#cloud-config
+package_update: true # Paketlisten beim ersten Boot aktualisieren
+
+# Haertung (SSH-Sicherheit)
+ssh_pwauth: false # Anmeldung per Passwort ueber SSH verbieten, nur noch mit SSH-Key
+disable_root: true # Direkte Anmeldung als root ueber SSH verbieten
+
+users: # Liste der Benutzer, die beim ersten Boot erstellt werden
+- default # Standardbenutzer (ubuntu) beibehalten
+- name: timo # Benutzername fuer den zusaetzlichen Benutzer
+  sudo: ALL=(ALL) NOPASSWD:ALL # sudo-Rechte ohne Passwortabfrage erlauben
+  shell: /bin/bash # Standard-Shell fuer den Benutzer festlegen
+  ssh_authorized_keys: # Oeffentlicher SSH-Schluessel fuer den Zugriff ohne Passwort
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDfLutQ6Z/MavOrh1OicMaUJLbMXGvOiWoZxeo6EWIRchynQoViIh/qvcxtPoYLzjvn//4/MTTC4XUPideQpp9b1B6gShRCrw0kNFm0D++WoiTrSCibAhW/wTDPRNQX6A2g5jkiaodLSSH9TCfNfScMGpwuH6xJs50eDzX2L6i00ygZY6I8vM9AQ/oRcniep6pSh/7FfDUQ/9qcp0h4/fe53E36cvc7Z0eOf/+VTCs40WoRomXmtFFxn8TTrKn9paGBEYtSzbepY/IIyLHh6G4BRS0UycA9b8D9VLWkjejVKAF97OP4Ovm+UJtgcZGZvvgzmZhcDDTddrRE46xYlWnP
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDXh9lICWqv0xmJb6+HDqk8TG/KeAajklBylQK2ftXWY3sjElPBBHONuIxLLc7xlpzXkMl64ebSu/hw698fQtB2z6DNKDRXJo4HyRl00qjtUkmCiajyBDcALlEQv2zxTxlzZJB1ecgton9nacC7Lt3BOCAzegpkv4jnafXfEU4wV/xNyyORYb4LyHjBsro5PtSvuNPJlMR9ROFknl/vo1yEQiNznUMttc2nkXXvS9iVJCm3vWIZr19fhmvfWvoyDIKcku2uegbi8dtKc7+L99kexNGqwhnTMDQqN45Q2jn8msXUPKNUGQvavw6fT5NRmyk5+dNrlKS7hM1FT58GkAa5
+
+packages: # Liste der Pakete, die automatisch installiert werden sollen
+- fastfetch # Systeminformationen anzeigen
+- tree # Verzeichnisstruktur als Baum darstellen
+- htop # Interaktiver System- und Prozessmonitor
+
+write_files: # Dateien, die beim Start erstellt und befuellt werden
+- path: /home/ubuntu/begruessung.txt # Pfad zur Begruessungsdatei im Home-Verzeichnis von ubuntu
+  content: | # Mehrzeiliger Inhalt fuer die Datei
+    Diese Datei wurde von cloud-init erstellt.
+    Niemand hat sie von Hand angelegt.
+- path: /home/timo/info.txt # Pfad zur eigenen Info-Datei im Home-Verzeichnis von timo
+  content: | # Mehrzeiliger Inhalt fuer die eigene Info-Datei
+    VM: kn01v2
+    Erstellt von: Timo
+
+runcmd: # Linux-Befehle, die am Ende der Einrichtung ausgefuehrt werden
+- echo "Installation abgeschlossen am $(date)" >> /home/ubuntu/begruessung.txt # Aktuelles Datum an die Begruessungsdatei anhaengen
+- mkdir -p /home/timo/projektordner # Neuen Projektordner fuer den Benutzer timo erstellen
+- chown -R timo:timo /home/timo # Besitzrechte fuer das gesamte Home-Verzeichnis an timo uebergeben
+#

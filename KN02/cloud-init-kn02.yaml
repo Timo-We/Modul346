@@ -1,0 +1,31 @@
+#cloud-config
+package_update: true # Paketlisten beim ersten Boot aktualisieren
+
+users: # Liste der Benutzer, die beim ersten Boot erstellt werden
+- default # Standardbenutzer (ubuntu) beibehalten
+- name: timo # Benutzername fuer den zusaetzlichen Benutzer
+  sudo: ALL=(ALL) NOPASSWD:ALL # sudo-Rechte ohne Passwortabfrage erlauben
+  shell: /bin/bash # Standard-Shell fuer den Benutzer festlegen
+  ssh_authorized_keys: # Oeffentlicher SSH-Schluessel fuer den Zugriff ohne Passwort
+  - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDfLutQ6Z/MavOrh1OicMaUJLbMXGvOiWoZxeo6EWIRchynQoViIh/qvcxtPoYLzjvn//4/MTTC4XUPideQpp9b1B6gShRCrw0kNFm0D++WoiTrSCibAhW/wTDPRNQX6A2g5jkiaodLSSH9TCfNfScMGpwuH6xJs50eDzX2L6i00ygZY6I8vM9AQ/oRcniep6pSh/7FfDUQ/9qcp0h4/fe53E36cvc7Z0eOf/+VTCs40WoRomXmtFFxn8TTrKn9paGBEYtSzbepY/IIyLHh6G4BRS0UycA9b8D9VLWkjejVKAF97OP4Ovm+UJtgcZGZvvgzmZhcDDTddrRE46xYlWnP
+
+packages: # Liste der Pakete, die automatisch installiert werden sollen
+- fastfetch # Systeminformationen anzeigen
+- tree # Verzeichnisstruktur als Baum darstellen
+- htop # Interaktiver System- und Prozessmonitor
+
+write_files: # Dateien, die beim Start erstellt und befuellt werden
+- path: /home/ubuntu/begruessung.txt # Pfad zur Begruessungsdatei im Home-Verzeichnis von ubuntu
+  content: | # Mehrzeiliger Inhalt fuer die Datei
+    Diese Datei wurde von cloud-init erstellt.
+    Niemand hat sie von Hand angelegt.
+- path: /home/timo/info.txt # Pfad zur eigenen Info-Datei im Home-Verzeichnis von timo
+  content: | # Mehrzeiliger Inhalt fuer die eigene Info-Datei
+    VM: kn01v2
+    Erstellt von: Timo
+
+runcmd: # Linux-Befehle, die am Ende der Einrichtung ausgefuehrt werden
+- echo "Installation abgeschlossen am $(date)" >> /home/ubuntu/begruessung.txt # Aktuelles Datum an die Begruessungsdatei anhaengen
+- mkdir -p /home/timo/projektordner # Neuen Projektordner fuer den Benutzer timo erstellen
+- chown -R timo:timo /home/timo # Besitzrechte fuer das gesamte Home-Verzeichnis an timo uebergeben
+#
